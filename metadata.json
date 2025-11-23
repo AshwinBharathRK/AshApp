@@ -1,0 +1,5 @@
+{
+  "name": "SwipeClean AI",
+  "description": "A Tinder-style media organizer that uses AI to help you decide which photos to keep or delete.",
+  "requestFramePermissions": []
+}
