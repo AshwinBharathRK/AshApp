@@ -1,16 +1,19 @@
 import React, { useRef, useState } from 'react';
-import { Sparkles, ArrowRight, ArrowLeft, Image as ImageIcon, ScanLine, Smartphone, PlayCircle, FolderOpen } from 'lucide-react';
+import { Sparkles, ArrowRight, ArrowLeft, Image as ImageIcon, Smartphone, FolderOpen, ShieldCheck } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Capacitor } from '@capacitor/core';
+import { fetchNativeMedia } from '../utils/fileHelpers';
+import { MediaItem } from '../types';
 
 interface IntroProps {
   onFilesSelected: (files: File[]) => void;
-  onDemoSelected: () => void;
+  onNativeMediaSelected: (items: MediaItem[]) => void;
 }
 
-const Intro: React.FC<IntroProps> = ({ onFilesSelected, onDemoSelected }) => {
+const Intro: React.FC<IntroProps> = ({ onFilesSelected, onNativeMediaSelected }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [step, setStep] = useState<number>(0);
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
@@ -21,12 +24,19 @@ const Intro: React.FC<IntroProps> = ({ onFilesSelected, onDemoSelected }) => {
   const handleAccessGallery = async () => {
     // If we are on a native device (Android/iOS)
     if (Capacitor.isNativePlatform()) {
-        // NOTE: For true automatic scanning without a picker, 
-        // you must install @capacitor-community/media and implement Media.getMedias() here.
-        // For now, we fall back to the picker which works out of the box.
-        
-        // alert("To scan automatically without selection, install @capacitor-community/media");
-        fileInputRef.current?.click();
+        setIsLoading(true);
+        try {
+            const items = await fetchNativeMedia();
+            if (items.length > 0) {
+                onNativeMediaSelected(items);
+            } else {
+                alert("No media found or permission denied.");
+            }
+        } catch (e) {
+            alert("Error accessing gallery: " + e);
+        } finally {
+            setIsLoading(false);
+        }
     } else {
         // Web Fallback
         fileInputRef.current?.click();
@@ -181,20 +191,17 @@ const Intro: React.FC<IntroProps> = ({ onFilesSelected, onDemoSelected }) => {
                         whileHover={{ scale: 1.02 }}
                         whileTap={{ scale: 0.98 }}
                         onClick={handleAccessGallery}
-                        className="w-full py-5 bg-blue-500 text-white font-bold text-xl rounded-2xl shadow-xl shadow-blue-500/30 hover:bg-blue-600 transition-colors flex items-center justify-center gap-3"
+                        disabled={isLoading}
+                        className="w-full py-5 bg-blue-500 text-white font-bold text-xl rounded-2xl shadow-xl shadow-blue-500/30 hover:bg-blue-600 transition-colors flex items-center justify-center gap-3 disabled:opacity-70"
                     >
-                        <FolderOpen size={24} />
-                        Grant Permission
-                    </motion.button>
-
-                     <motion.button
-                        whileHover={{ scale: 1.02 }}
-                        whileTap={{ scale: 0.98 }}
-                        onClick={onDemoSelected}
-                        className="w-full py-3 bg-white text-slate-600 font-bold text-sm rounded-2xl border-2 border-slate-100 hover:bg-slate-50 transition-colors flex items-center justify-center gap-2"
-                    >
-                        <PlayCircle size={18} className="text-slate-400" />
-                        Try Demo Mode (Simulate Scan)
+                        {isLoading ? (
+                            <span className="animate-pulse">Scanning...</span>
+                        ) : (
+                            <>
+                                <FolderOpen size={24} />
+                                Grant Permission
+                            </>
+                        )}
                     </motion.button>
                 </div>
 
@@ -220,4 +227,3 @@ const Intro: React.FC<IntroProps> = ({ onFilesSelected, onDemoSelected }) => {
 };
 
 export default Intro;
-import { ShieldCheck } from 'lucide-react';

@@ -3,6 +3,7 @@ export interface MediaItem {
   file: File;
   url: string;
   type: 'image' | 'video';
+  size?: number; // Added for native files where we might not have a full File object
 }
 
 export enum SwipeDirection {

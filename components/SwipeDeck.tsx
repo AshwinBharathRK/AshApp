@@ -33,22 +33,12 @@ const SwipeDeck: React.FC<SwipeDeckProps> = ({ items, onFinish, onBack }) => {
   const textTranslateY = useTransform(x, [-150, 0, 150], [-15, 0, -15]);
 
   // Stack effect (Background Card)
-  // Scale: Smaller when resting, grows to 1 as active card moves away
   const backgroundScale = useTransform(x, [-200, 0, 200], [1, 0.92, 1], { clamp: true });
-  
-  // Blur: Blurry when resting, sharpens as active card moves away
   const bgBlur = useTransform(x, [-200, 0, 200], [0, 6, 0], { clamp: true });
-  
-  // Grayscale: Desaturated when resting, colorful as active card moves away
   const bgGrayscale = useTransform(x, [-200, 0, 200], [0, 0.8, 0], { clamp: true });
-
-  // Brightness: Dim when resting, bright as active card moves away
   const bgBrightness = useTransform(x, [-200, 0, 200], [1, 0.8, 1], { clamp: true });
-
-  // Combine filters
   const backgroundFilter = useMotionTemplate`blur(${bgBlur}px) grayscale(${bgGrayscale}) brightness(${bgBrightness})`;
 
-  // Derived State: Processed Items
   const processedIds = useMemo(() => {
     const ids = new Set<string>();
     keptItems.forEach(i => ids.add(i.id));
@@ -56,7 +46,6 @@ const SwipeDeck: React.FC<SwipeDeckProps> = ({ items, onFinish, onBack }) => {
     return ids;
   }, [keptItems, deletedItems]);
 
-  // Derived State: The current deck of cards based on filter and processed status
   const deck = useMemo(() => {
     return items.filter(item => {
         if (processedIds.has(item.id)) return false;
@@ -68,16 +57,14 @@ const SwipeDeck: React.FC<SwipeDeckProps> = ({ items, onFinish, onBack }) => {
   const currentItem = deck[0];
   const nextItem = deck[1];
 
-  // Helper to format file size
-  const formatFileSize = (bytes: number) => {
-    if (bytes === 0) return '0 B';
+  const formatFileSize = (bytes: number | undefined) => {
+    if (!bytes || bytes === 0) return 'Unknown';
     const k = 1024;
     const sizes = ['B', 'KB', 'MB', 'GB'];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
     return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
   };
 
-  // Auto-finish check
   useEffect(() => {
     if (items.length > 0 && processedIds.size === items.length) {
         onFinish(keptItems, deletedItems);
@@ -115,18 +102,14 @@ const SwipeDeck: React.FC<SwipeDeckProps> = ({ items, onFinish, onBack }) => {
 
     const isKeep = direction === SwipeDirection.LEFT;
     
-    // Update state
     if (isKeep) {
         setKeptItems(prev => [...prev, currentItem]);
     } else {
         setDeletedItems(prev => [...prev, currentItem]);
     }
-
-    // Reset position instantly for the "new" current card (which was nextItem)
     x.set(0);
   };
 
-  // Empty State for Filter
   if (!currentItem && processedIds.size < items.length) {
      return (
         <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-blue-50 to-white p-6 text-center">
@@ -159,12 +142,11 @@ const SwipeDeck: React.FC<SwipeDeckProps> = ({ items, onFinish, onBack }) => {
      );
   }
 
-  if (!currentItem) return null; // Should be handled by auto-finish effect
+  if (!currentItem) return null;
 
   return (
     <div className="relative w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-blue-50 to-white overflow-hidden select-none touch-none">
       
-      {/* Back Button */}
       <button
         onClick={onBack}
         className="absolute top-6 left-6 z-50 p-3 text-slate-400/80 hover:text-slate-600 hover:bg-slate-200/30 rounded-full transition-all"
@@ -172,7 +154,6 @@ const SwipeDeck: React.FC<SwipeDeckProps> = ({ items, onFinish, onBack }) => {
         <ArrowLeft size={28} />
       </button>
 
-      {/* Filter Toggle */}
       <div className="absolute top-6 right-6 z-50 bg-white/60 backdrop-blur-md p-1.5 rounded-full shadow-sm border border-white/50 flex items-center gap-1">
         <button 
             onClick={() => setFilter('ALL')} 
@@ -197,18 +178,15 @@ const SwipeDeck: React.FC<SwipeDeckProps> = ({ items, onFinish, onBack }) => {
         </button>
       </div>
 
-      {/* Top Progress Indicator */}
       <div className="absolute top-6 left-1/2 -translate-x-1/2 z-20 bg-white/40 backdrop-blur-md px-5 py-1.5 rounded-full shadow-sm border border-white/40 pointer-events-none">
         <span className="text-sm font-bold text-slate-500 tracking-wide">
             {processedIds.size + 1} / {items.length}
         </span>
       </div>
 
-      {/* Card Stack Area */}
       <div className="relative w-full max-w-md aspect-[3/4] flex-shrink-0 px-4 perspective-1000">
         <div className="relative w-full h-full">
             
-            {/* Background Card (The "Next" item) */}
             {nextItem && (
                 <motion.div 
                     key={nextItem.id + "-bg"}
@@ -237,7 +215,6 @@ const SwipeDeck: React.FC<SwipeDeckProps> = ({ items, onFinish, onBack }) => {
                 </motion.div>
             )}
 
-            {/* Active Card */}
             <motion.div
                 key={currentItem.id}
                 style={{ x, rotate }}
@@ -248,10 +225,10 @@ const SwipeDeck: React.FC<SwipeDeckProps> = ({ items, onFinish, onBack }) => {
                 whileTap={{ cursor: "grabbing" }}
                 className="absolute inset-0 bg-black rounded-[2rem] shadow-2xl cursor-grab active:cursor-grabbing overflow-hidden border-[12px] border-white z-10"
             >
-                {/* File Size Indicator */}
+                {/* Updated File Size: Uses size prop or file.size */}
                 <div className="absolute top-4 right-4 z-10 pointer-events-none">
                     <div className="bg-white/90 backdrop-blur-md text-slate-700 px-3 py-1.5 rounded-full text-xs font-bold shadow-sm">
-                        {formatFileSize(currentItem.file.size)}
+                        {formatFileSize(currentItem.size || currentItem.file.size)}
                     </div>
                 </div>
 
@@ -277,7 +254,6 @@ const SwipeDeck: React.FC<SwipeDeckProps> = ({ items, onFinish, onBack }) => {
                     />
                 )}
 
-                {/* KEEP OVERLAY */}
                 <motion.div 
                     style={{ opacity: keepOverlayOpacity }}
                     className="absolute inset-0 bg-gradient-to-r from-green-500/60 via-emerald-400/50 to-transparent z-20 pointer-events-none backdrop-blur-sm"
@@ -302,7 +278,6 @@ const SwipeDeck: React.FC<SwipeDeckProps> = ({ items, onFinish, onBack }) => {
                     </motion.span>
                 </motion.div>
 
-                {/* TRASH OVERLAY */}
                 <motion.div 
                     style={{ opacity: deleteOverlayOpacity }}
                     className="absolute inset-0 bg-gradient-to-l from-red-500/60 via-rose-400/50 to-transparent z-20 pointer-events-none backdrop-blur-sm"
@@ -327,7 +302,6 @@ const SwipeDeck: React.FC<SwipeDeckProps> = ({ items, onFinish, onBack }) => {
                     </motion.span>
                 </motion.div>
                 
-                {/* Type Indicator */}
                 <div className="absolute bottom-6 left-0 w-full flex justify-center z-10 pointer-events-none">
                         <div className="bg-white/90 backdrop-blur-md text-slate-700 px-4 py-1.5 rounded-full font-bold text-xs shadow-sm flex items-center gap-2">
                         {currentItem.type === 'video' ? (
@@ -348,7 +322,6 @@ const SwipeDeck: React.FC<SwipeDeckProps> = ({ items, onFinish, onBack }) => {
         </div>
       </div>
       
-      {/* Instruction Hint */}
       <div className="absolute bottom-8 flex items-center justify-between w-64 text-slate-400 text-xs font-bold tracking-widest uppercase opacity-60">
          <span className="flex items-center gap-1">
             <ArrowLeft size={12} /> Keep
@@ -358,9 +331,6 @@ const SwipeDeck: React.FC<SwipeDeckProps> = ({ items, onFinish, onBack }) => {
          </span>
       </div>
 
-      {/* Smart Preloader for upcoming items in filtered deck.
-          Optimized window size (4 items) and async decoding to prevent UI blocking. 
-      */}
       <div className="absolute w-0 h-0 opacity-0 overflow-hidden pointer-events-none">
          {deck.slice(2, 6).map(item => (
             item.type === 'video' ? 

@@ -1,20 +1,20 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { MediaItem } from './types';
-import { fileToMediaItem, generateDemoMedia } from './utils/fileHelpers';
+import { fileToMediaItem } from './utils/fileHelpers';
 import Intro from './components/Intro';
 import SwipeDeck from './components/SwipeDeck';
 import Results from './components/Results';
 import { motion } from 'framer-motion';
+import { App as CapacitorApp } from '@capacitor/app';
 
-// Simple Confetti Component
 const Confetti = () => {
   const particles = Array.from({ length: 50 });
-  const colors = ['#60A5FA', '#F87171', '#34D399', '#FBBF24', '#A78BFA']; // Blue, Red, Green, Yellow, Purple
+  const colors = ['#60A5FA', '#F87171', '#34D399', '#FBBF24', '#A78BFA'];
 
   return (
     <div className="fixed inset-0 pointer-events-none z-50 overflow-hidden">
       {particles.map((_, i) => {
-        const randomX = Math.random() * 100; // 0-100vw
+        const randomX = Math.random() * 100;
         const randomDelay = Math.random() * 0.5;
         const randomDuration = 2.5 + Math.random() * 1.5;
         const randomRotate = Math.random() * 360;
@@ -31,7 +31,7 @@ const Confetti = () => {
             animate={{ 
               y: '110vh', 
               rotate: randomRotate + 720,
-              x: `${randomX + (Math.random() - 0.5) * 10}vw` // Slight drift
+              x: `${randomX + (Math.random() - 0.5) * 10}vw` 
             }}
             transition={{ 
               duration: randomDuration, 
@@ -53,14 +53,24 @@ const App: React.FC = () => {
   const [keptItems, setKeptItems] = useState<MediaItem[]>([]);
   const [deletedItems, setDeletedItems] = useState<MediaItem[]>([]);
 
+  // Hardware Back Button Support
+  useEffect(() => {
+    CapacitorApp.addListener('backButton', ({ canGoBack }) => {
+      if (step === 'swiping' || step === 'results') {
+        handleReset();
+      } else {
+        CapacitorApp.exitApp();
+      }
+    });
+  }, [step]);
+
   const handleFilesSelected = (files: File[]) => {
     const items = files.map(fileToMediaItem);
     setMediaItems(items);
     setStep('swiping');
   };
 
-  const handleDemoSelected = async () => {
-    const items = await generateDemoMedia();
+  const handleNativeMediaLoaded = (items: MediaItem[]) => {
     setMediaItems(items);
     setStep('swiping');
   };
@@ -72,9 +82,7 @@ const App: React.FC = () => {
   };
 
   const handleReset = () => {
-    // Clean up old object URLs to avoid memory leaks
     [...mediaItems, ...keptItems, ...deletedItems].forEach(item => {
-        // Don't revoke remote demo URLs
         if (item.url.startsWith('blob:')) {
             URL.revokeObjectURL(item.url);
         }
@@ -101,7 +109,7 @@ const App: React.FC = () => {
       {step === 'intro' && (
         <Intro 
             onFilesSelected={handleFilesSelected} 
-            onDemoSelected={handleDemoSelected}
+            onNativeMediaSelected={handleNativeMediaLoaded}
         />
       )}
       
