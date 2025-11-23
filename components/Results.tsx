@@ -14,6 +14,13 @@ interface ResultsProps {
 
 const Results: React.FC<ResultsProps> = ({ kept, deleted, onReset, onBack, onRestore, onMoveToTrash }) => {
   
+  const layoutSpring = {
+    type: "spring",
+    stiffness: 400,
+    damping: 30,
+    mass: 1
+  };
+
   return (
     <div className="flex flex-col h-full bg-slate-50 text-slate-800 overflow-hidden">
       {/* Header */}
@@ -38,7 +45,7 @@ const Results: React.FC<ResultsProps> = ({ kept, deleted, onReset, onBack, onRes
             </button>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4 space-y-8 no-scrollbar bg-slate-50">
+      <div className="flex-1 overflow-y-auto p-4 space-y-8 no-scrollbar bg-slate-50 scroll-smooth">
         
         {/* Deleted Section */}
         <section>
@@ -64,7 +71,8 @@ const Results: React.FC<ResultsProps> = ({ kept, deleted, onReset, onBack, onRes
                         layout
                         initial={{ opacity: 0, scale: 0.8 }}
                         animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.5 }}
+                        exit={{ opacity: 0, scale: 0.5, transition: { duration: 0.2 } }}
+                        transition={layoutSpring}
                         className="aspect-square relative group bg-red-50 rounded-xl overflow-hidden shadow-sm border border-red-100"
                     >
                         {item.type === 'video' ? (
@@ -118,7 +126,8 @@ const Results: React.FC<ResultsProps> = ({ kept, deleted, onReset, onBack, onRes
                         layout
                         initial={{ opacity: 0, scale: 0.8 }}
                         animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.5 }}
+                        exit={{ opacity: 0, scale: 0.5, transition: { duration: 0.2 } }}
+                        transition={layoutSpring}
                         className="aspect-square relative group bg-white rounded-xl overflow-hidden shadow-sm border border-slate-100"
                     >
                     {item.type === 'video' ? (
