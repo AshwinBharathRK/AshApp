@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { MediaItem } from './types';
-import { fileToMediaItem } from './utils/fileHelpers';
+import { fileToMediaItem, generateDemoMedia } from './utils/fileHelpers';
 import Intro from './components/Intro';
 import SwipeDeck from './components/SwipeDeck';
 import Results from './components/Results';
@@ -59,6 +59,12 @@ const App: React.FC = () => {
     setStep('swiping');
   };
 
+  const handleDemoSelected = async () => {
+    const items = await generateDemoMedia();
+    setMediaItems(items);
+    setStep('swiping');
+  };
+
   const handleSwipingFinished = (kept: MediaItem[], deleted: MediaItem[]) => {
     setKeptItems(kept);
     setDeletedItems(deleted);
@@ -68,7 +74,10 @@ const App: React.FC = () => {
   const handleReset = () => {
     // Clean up old object URLs to avoid memory leaks
     [...mediaItems, ...keptItems, ...deletedItems].forEach(item => {
-        URL.revokeObjectURL(item.url);
+        // Don't revoke remote demo URLs
+        if (item.url.startsWith('blob:')) {
+            URL.revokeObjectURL(item.url);
+        }
     });
     
     setMediaItems([]);
@@ -88,8 +97,13 @@ const App: React.FC = () => {
   };
 
   return (
-    <div className="h-screen w-full bg-blue-50 text-slate-800 overflow-hidden font-sans relative">
-      {step === 'intro' && <Intro onFilesSelected={handleFilesSelected} />}
+    <div className="h-screen w-full bg-blue-50 text-slate-800 overflow-hidden font-sans relative pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
+      {step === 'intro' && (
+        <Intro 
+            onFilesSelected={handleFilesSelected} 
+            onDemoSelected={handleDemoSelected}
+        />
+      )}
       
       {step === 'swiping' && (
         <SwipeDeck 

@@ -1,0 +1,10 @@
+{
+  "appId": "com.swipeclean.app",
+  "appName": "SwipeClean",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  }
+}

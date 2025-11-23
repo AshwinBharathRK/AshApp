@@ -1,12 +1,14 @@
 import React, { useRef, useState } from 'react';
-import { Sparkles, Trash2, Heart, ShieldCheck, ArrowRight, ArrowLeft, Image as ImageIcon, ScanLine, Smartphone } from 'lucide-react';
+import { Sparkles, ArrowRight, ArrowLeft, Image as ImageIcon, ScanLine, Smartphone, PlayCircle, FolderOpen } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Capacitor } from '@capacitor/core';
 
 interface IntroProps {
   onFilesSelected: (files: File[]) => void;
+  onDemoSelected: () => void;
 }
 
-const Intro: React.FC<IntroProps> = ({ onFilesSelected }) => {
+const Intro: React.FC<IntroProps> = ({ onFilesSelected, onDemoSelected }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [step, setStep] = useState<number>(0);
 
@@ -16,9 +18,20 @@ const Intro: React.FC<IntroProps> = ({ onFilesSelected }) => {
     }
   };
 
-  // Step 0: Welcome
-  // Step 1: Tutorial
-  // Step 2: Permission
+  const handleAccessGallery = async () => {
+    // If we are on a native device (Android/iOS)
+    if (Capacitor.isNativePlatform()) {
+        // NOTE: For true automatic scanning without a picker, 
+        // you must install @capacitor-community/media and implement Media.getMedias() here.
+        // For now, we fall back to the picker which works out of the box.
+        
+        // alert("To scan automatically without selection, install @capacitor-community/media");
+        fileInputRef.current?.click();
+    } else {
+        // Web Fallback
+        fileInputRef.current?.click();
+    }
+  };
 
   const nextStep = () => setStep(s => s + 1);
   const prevStep = () => setStep(s => s - 1);
@@ -156,30 +169,38 @@ const Intro: React.FC<IntroProps> = ({ onFilesSelected }) => {
                 </div>
 
                 <h2 className="text-2xl font-black text-slate-800 mb-3">
-                    Access Media
+                    Allow Access?
                 </h2>
                 
                 <p className="text-slate-500 text-base mb-8 leading-relaxed font-medium">
-                    SwipeClean needs access to your gallery to help you organize your photos and videos.
-                    <br/><br/>
-                    <span className="bg-blue-100 text-blue-600 px-2 py-0.5 rounded-md font-bold text-sm">TIP</span> Select <span className="font-black text-slate-700">"All Photos"</span> for the best experience.
+                    SwipeClean needs access to your internal storage to find photos and videos.
                 </p>
 
                 <div className="w-full space-y-3">
                     <motion.button
                         whileHover={{ scale: 1.02 }}
                         whileTap={{ scale: 0.98 }}
-                        onClick={() => fileInputRef.current?.click()}
+                        onClick={handleAccessGallery}
                         className="w-full py-5 bg-blue-500 text-white font-bold text-xl rounded-2xl shadow-xl shadow-blue-500/30 hover:bg-blue-600 transition-colors flex items-center justify-center gap-3"
                     >
-                        <ScanLine size={24} />
-                        Access Gallery
+                        <FolderOpen size={24} />
+                        Grant Permission
+                    </motion.button>
+
+                     <motion.button
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.98 }}
+                        onClick={onDemoSelected}
+                        className="w-full py-3 bg-white text-slate-600 font-bold text-sm rounded-2xl border-2 border-slate-100 hover:bg-slate-50 transition-colors flex items-center justify-center gap-2"
+                    >
+                        <PlayCircle size={18} className="text-slate-400" />
+                        Try Demo Mode (Simulate Scan)
                     </motion.button>
                 </div>
 
                 <div className="mt-6 flex items-center gap-2 text-slate-400 text-[10px] font-bold uppercase tracking-wider opacity-70">
                     <ShieldCheck size={12} />
-                    <span>Processed locally on device</span>
+                    <span>Private & Secure</span>
                 </div>
             </motion.div>
         )}
@@ -199,3 +220,4 @@ const Intro: React.FC<IntroProps> = ({ onFilesSelected }) => {
 };
 
 export default Intro;
+import { ShieldCheck } from 'lucide-react';

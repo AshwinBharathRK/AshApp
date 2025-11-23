@@ -59,3 +59,41 @@ export const resizeImage = async (file: File, maxWidth = 512): Promise<string> =
     };
   });
 };
+
+// --- DEMO MODE HELPERS ---
+
+export const generateDemoMedia = async (): Promise<MediaItem[]> => {
+    const demoItems: MediaItem[] = [];
+    const count = 30; // Generate 30 items
+    
+    // Create dummy files and URLs using Lorem Picsum
+    for (let i = 0; i < count; i++) {
+        const id = generateId();
+        const width = 600 + Math.floor(Math.random() * 200);
+        const height = 800 + Math.floor(Math.random() * 200);
+        const isVideo = Math.random() > 0.8; // 20% chance of video
+        
+        let url = `https://picsum.photos/${width}/${height}?random=${id}`;
+        let fileType = 'image/jpeg';
+
+        if (isVideo) {
+             // Use a sample video URL (Big Buck Bunny snippet or similar open source)
+             // Using a static reliable video placeholder
+             url = 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4';
+             fileType = 'video/mp4';
+        }
+
+        // Create a fake File object (browsers allow this)
+        const file = new File([""], `demo_${id}.${isVideo ? 'mp4' : 'jpg'}`, { type: fileType });
+
+        demoItems.push({
+            id,
+            file,
+            url,
+            type: isVideo ? 'video' : 'image'
+        });
+    }
+    
+    // Shuffle
+    return demoItems.sort(() => Math.random() - 0.5);
+};
