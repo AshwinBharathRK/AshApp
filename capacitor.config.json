@@ -12,6 +12,9 @@
       "style": "DARK",
       "overlaysWebView": true,
       "backgroundColor": "#ffffffff"
+    },
+    "Media": {
+      "androidGalleryMode": true
     }
   }
 }
