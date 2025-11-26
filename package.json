@@ -9,14 +9,16 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "react-dom": "^19.2.0",
-    "react": "^19.2.0",
-    "@google/genai": "^1.30.0",
-    "lucide-react": "^0.554.0",
-    "framer-motion": "^12.23.24",
+    "@capacitor-community/media": "^8.0.1",
+    "@capacitor/android": "^5.7.8",
+    "@capacitor/app": "^5.0.0",
+    "@capacitor/cli": "^5.7.8",
     "@capacitor/core": "^5.7.0",
-    "@capacitor/app": "^7.1.0",
-    "@capacitor-community/media": "^8.0.1"
+    "@google/genai": "^1.30.0",
+    "framer-motion": "^12.23.24",
+    "lucide-react": "^0.554.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
   },
   "devDependencies": {
     "@types/node": "^22.14.0",

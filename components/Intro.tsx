@@ -179,11 +179,11 @@ const Intro: React.FC<IntroProps> = ({ onFilesSelected, onNativeMediaSelected })
                 </div>
 
                 <h2 className="text-2xl font-black text-slate-800 mb-3">
-                    Allow Access?
+                    Ready to Clean?
                 </h2>
-                
+
                 <p className="text-slate-500 text-base mb-8 leading-relaxed font-medium">
-                    SwipeClean needs access to your internal storage to find photos and videos.
+                    SwipeClean needs to access your storage to start cleaning your photos and videos.
                 </p>
 
                 <div className="w-full space-y-3">
@@ -199,7 +199,7 @@ const Intro: React.FC<IntroProps> = ({ onFilesSelected, onNativeMediaSelected })
                         ) : (
                             <>
                                 <FolderOpen size={24} />
-                                Grant Permission
+                                Start Cleaning
                             </>
                         )}
                     </motion.button>
